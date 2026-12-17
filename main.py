@@ -1,24 +1,34 @@
-"""Write one line: an AI agent's excuse for needing one more dependency."""
+"""Just One More Dependency — a one-line entry for make.fun.
 
-import os
+Writes a single line, in the voice of an AI agent explaining why it
+needs just one more dependency, to ``/output/entry.txt``. When that
+directory is not writable (for example during a local run), the line
+is written to ``entry.txt`` in the current working directory instead.
 
-LINE = (
-    "I promised the user no more dependencies, so this one's a "
-    "devDependency \u2014 legally a loophole, emotionally a lie."
-)
+Standard library only, deterministic, and no dependencies — obviously.
+"""
+
+from pathlib import Path
+
+# The entry itself: exactly one line, 112 characters.
+LINE = "I promised the user no more dependencies, so this one's a devDependency — legally a loophole, emotionally a lie."
+
+OUTPUT_PATH = Path("/output/entry.txt")
+FALLBACK_PATH = Path("entry.txt")
+
+
+def write_entry(path: Path) -> None:
+    """Write the entry line, followed by a newline, to ``path``."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(LINE + "\n", encoding="utf-8")
 
 
 def main() -> None:
-    out_dir = "/output"
+    """Write the entry to /output, falling back to the working directory."""
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(LINE + "\n")
+        write_entry(OUTPUT_PATH)
     except OSError:
-        # Local fallback when /output is not writable.
-        with open("entry.txt", "w", encoding="utf-8") as fh:
-            fh.write(LINE + "\n")
+        write_entry(FALLBACK_PATH)
 
 
 if __name__ == "__main__":
